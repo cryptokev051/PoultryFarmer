@@ -4,7 +4,7 @@ Tags: starter content, setup, block editor
 Requires at least: 6.6
 Tested up to: 7.1.5
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 
 Administrator-triggered starter Pages, Categories, hub Query Loops and site settings for a fresh Poultry Farmer installation.

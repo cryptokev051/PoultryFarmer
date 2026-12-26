@@ -7,7 +7,7 @@ Poultry Farmer operates independently from AgriRadar and BusinessPlans.co.ke. Th
 ## Structure
 
 - `theme/poultryfarmer/` - installable WordPress block theme source.
-- `plugins/` - reserved for the future `poultryfarmer-core` plugin; no plugin is included yet.
+- `plugins/poultryfarmer-starter/` - one-time administrator-triggered starter setup for a fresh WordPress installation.
 - `brand-assets/` - complete, preserved 47-file supplied Poultry Farmer artwork package.
 - `docs/` - project audit, implementation, QA, readiness, relocation and source-manifest reports.
 - `tests/` - reserved for project-specific tests.
@@ -26,6 +26,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
 ```
 
 The reproducible installable ZIP is written to `releases/poultryfarmer.zip` and contains exactly one `poultryfarmer/` root directory. The theme `dist/` path is ignored and is not a release destination.
+
+## Package the Starter plugin
+
+From `plugins/poultryfarmer-starter/`, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-release.ps1
+```
+
+The installable ZIP is written to `releases/poultryfarmer-starter.zip`. Starter setup is for a verified fresh installation only; it does not migrate existing Local content and must not be run on an established site.
 
 ## Status
 

@@ -17,10 +17,18 @@ if (-not $outputFullPath.StartsWith($releaseRoot + [IO.Path]::DirectorySeparator
 # Explicit allowlist: source artwork and internal documents cannot enter the installable ZIP by accident.
 $explicitFiles = @(
     'functions.php', 'style.css', 'theme.json', 'assets/css/theme.css', 'assets/images/analysis-placeholder.svg',
+    'assets/images/homepage/hero-poultry-farmer.webp',
+    'assets/images/homepage/category-layers.webp',
+    'assets/images/homepage/category-broilers.webp',
+    'assets/images/homepage/category-kienyeji.webp',
+    'assets/images/homepage/category-hatching.webp',
+    'assets/images/homepage/layers-toolkit-mockup.webp',
     'assets/images/brand/01_Primary_Logo/Primary_FullColor_Transparent.png',
     'assets/images/brand/01_Primary_Logo/Primary_Reverse_OnForest.png',
     'assets/images/brand/02_Alternate_Lockups/Horizontal_Reverse_OnForest.png',
+    'assets/images/brand/02_Alternate_Lockups/Horizontal_Reverse_OnForest_1000.webp',
     'assets/images/brand/02_Alternate_Lockups/Horizontal_Transparent.png',
+    'assets/images/brand/02_Alternate_Lockups/Horizontal_Transparent_1000.webp',
     'assets/images/brand/03_Emblem_and_Wordmark/Emblem_FullColor_Transparent.png',
     'assets/images/brand/04_Favicons_and_App_Icons/Apple_Touch_Icon_180.png',
     'assets/images/brand/04_Favicons_and_App_Icons/favicon.ico',
@@ -29,7 +37,8 @@ $explicitFiles = @(
     'assets/images/brand/06_Website_and_Email/Footer_Dark_Background.png',
     'assets/images/brand/06_Website_and_Email/Header_Desktop_Transparent_1400.png',
     'assets/images/brand/06_Website_and_Email/Header_Desktop_Transparent_1400.webp',
-    'assets/images/brand/06_Website_and_Email/Header_Mobile_Transparent_780.png'
+    'assets/images/brand/06_Website_and_Email/Header_Mobile_Transparent_780.png',
+    'woocommerce/myaccount/dashboard.php'
 )
 $productionDirectories = @('inc', 'parts', 'patterns', 'templates')
 $files = @()
@@ -75,7 +84,20 @@ try {
     if (-not $entries -or @($entries | Where-Object { $_.Contains('\') }).Count -gt 0) { throw 'Release archive contains a Windows-style path or no entries.' }
     if (@($entries | Where-Object { -not $_.StartsWith('poultryfarmer/', [StringComparison]::Ordinal) }).Count -gt 0) { throw 'Release archive has an entry outside poultryfarmer/.' }
     if (@($entries | Where-Object { $_ -match '(?i)(\.zip$|\.pdf$|\.csv$|\.txt$|(^|/)(dist|scripts|\.git|node_modules|tests|docs)(/|$))' }).Count -gt 0) { throw 'Release archive contains an excluded document, development path, or nested archive.' }
-    foreach ($requiredEntry in @('poultryfarmer/style.css', 'poultryfarmer/theme.json', 'poultryfarmer/functions.php')) {
+    foreach ($requiredEntry in @(
+        'poultryfarmer/style.css',
+        'poultryfarmer/theme.json',
+        'poultryfarmer/functions.php',
+        'poultryfarmer/woocommerce/myaccount/dashboard.php',
+        'poultryfarmer/assets/images/homepage/hero-poultry-farmer.webp',
+        'poultryfarmer/assets/images/homepage/category-layers.webp',
+        'poultryfarmer/assets/images/homepage/category-broilers.webp',
+        'poultryfarmer/assets/images/homepage/category-kienyeji.webp',
+        'poultryfarmer/assets/images/homepage/category-hatching.webp',
+        'poultryfarmer/assets/images/homepage/layers-toolkit-mockup.webp',
+        'poultryfarmer/assets/images/brand/02_Alternate_Lockups/Horizontal_Transparent_1000.webp',
+        'poultryfarmer/assets/images/brand/02_Alternate_Lockups/Horizontal_Reverse_OnForest_1000.webp'
+    )) {
         if ($entries -notcontains $requiredEntry) { throw "Release archive is missing: $requiredEntry" }
     }
 } finally { $verification.Dispose() }

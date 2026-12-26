@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Poultry Farmer Starter Setup
  * Description: Administrator-triggered, one-time starter content and site setup for Poultry Farmer.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: Poultry Farmer
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class PoultryFarmer_Starter_Setup {
-	const VERSION         = '1.0.2';
+	const VERSION         = '1.0.3';
 	const OPTION_MANIFEST = 'poultryfarmer_starter_manifest_v1';
 	const PAGE_META       = '_poultryfarmer_starter_key';
 	const TERM_META       = '_poultryfarmer_starter_key';
