@@ -130,3 +130,170 @@ function poultryfarmer_render_updated_date( $block_content, $block ) {
 	);
 }
 add_filter( 'render_block_core/group', 'poultryfarmer_render_updated_date', 11, 2 );
+
+/**
+ * Add an accessible automatic table of contents to qualifying single articles.
+ *
+ * This filter only processes core/post-content output and does not rewrite
+ * unrelated blocks, excerpts, feeds or archive content.
+ *
+ * @param string $block_content Rendered post-content block.
+ * @param array  $block         Parsed block data.
+ * @return string
+ */
+function poultryfarmer_add_article_table_of_contents( $block_content, $block ) {
+	if ( ! is_singular( 'post' ) || is_admin() || '' === trim( $block_content ) ) {
+		return $block_content;
+	}
+
+	if ( ! class_exists( 'DOMDocument' ) ) {
+		return $block_content;
+	}
+
+	libxml_use_internal_errors( true );
+	$dom = new DOMDocument( '1.0', 'UTF-8' );
+	$loaded = $dom->loadHTML(
+		'<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><div id="pf-article-content-root">' . $block_content . '</div></body></html>',
+		LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+	);
+	libxml_clear_errors();
+
+	if ( ! $loaded ) {
+		return $block_content;
+	}
+
+	$xpath = new DOMXPath( $dom );
+	$root  = $xpath->query( '//*[@id="pf-article-content-root"]' )->item( 0 );
+
+	if ( ! $root instanceof DOMElement ) {
+		return $block_content;
+	}
+
+	$headings = $xpath->query('.//h2 | .//h3', $root);
+	$h2_count = 0;
+	$items    = array();
+	$current_h2_key = null;
+
+	foreach ( $headings as $heading ) {
+		if ( ! $heading instanceof DOMElement ) {
+			continue;
+		}
+
+		$tag = strtolower( $heading->tagName );
+		if ( 'h2' === $tag ) {
+			++$h2_count;
+		}
+	}
+
+	if ( $h2_count < 4 ) {
+		return $block_content;
+	}
+
+	$used_ids = array();
+	$h2_items = array();
+
+	foreach ( $headings as $heading ) {
+		if ( ! $heading instanceof DOMElement ) {
+			continue;
+		}
+
+		$text = trim( preg_replace( '/\s+/u', ' ', $heading->textContent ) );
+		if ( '' === $text ) {
+			continue;
+		}
+
+		$tag = strtolower( $heading->tagName );
+		if ( 'h2' !== $tag && 'h3' !== $tag ) {
+			continue;
+		}
+
+		$existing_id = trim( (string) $heading->getAttribute( 'id' ) );
+		if ( '' !== $existing_id && ! isset( $used_ids[ $existing_id ] ) ) {
+			$id = $existing_id;
+		} else {
+			$base = sanitize_title( $text );
+			if ( '' === $base ) {
+				$base = 'section';
+			}
+			$id = $base;
+			$suffix = 2;
+			while ( isset( $used_ids[ $id ] ) ) {
+				$id = $base . '-' . $suffix;
+				++$suffix;
+			}
+		}
+
+		$used_ids[ $id ] = true;
+		$heading->setAttribute( 'id', $id );
+
+		if ( 'h2' === $tag ) {
+			$current_h2_key = count( $h2_items );
+			$h2_items[] = array(
+				'text' => $text,
+				'id'   => $id,
+				'h3'   => array(),
+			);
+		} elseif ( null !== $current_h2_key ) {
+			$h2_items[ $current_h2_key ]['h3'][] = array(
+				'text' => $text,
+				'id'   => $id,
+			);
+		}
+	}
+
+	$details = $dom->createElement( 'details' );
+	$details->setAttribute( 'class', 'pf-article-toc' );
+	$details->setAttribute( 'data-pf-toc', 'true' );
+	$details->setAttribute( 'open', 'open' );
+
+	$summary = $dom->createElement( 'summary' );
+	$summary->appendChild( $dom->createTextNode( __( 'In this guide', 'poultryfarmer' ) ) );
+	$details->appendChild( $summary );
+
+	$list = $dom->createElement( 'ol' );
+	foreach ( $h2_items as $h2_item ) {
+		$li = $dom->createElement( 'li' );
+		$link = $dom->createElement( 'a', $h2_item['text'] );
+		$link->setAttribute( 'href', '#' . $h2_item['id'] );
+		$li->appendChild( $link );
+
+		if ( ! empty( $h2_item['h3'] ) ) {
+			$sublist = $dom->createElement( 'ol' );
+			foreach ( $h2_item['h3'] as $h3_item ) {
+				$sli = $dom->createElement( 'li' );
+				$slink = $dom->createElement( 'a', $h3_item['text'] );
+				$slink->setAttribute( 'href', '#' . $h3_item['id'] );
+				$sli->appendChild( $slink );
+				$sublist->appendChild( $sli );
+			}
+			$li->appendChild( $sublist );
+		}
+		$list->appendChild( $li );
+	}
+	$details->appendChild( $list );
+
+	$script = $dom->createElement( 'script' );
+	$script->setAttribute( 'type', 'text/javascript' );
+	$script->appendChild(
+		$dom->createTextNode(
+			'(function(){var toc=document.querySelector(".pf-article-toc[data-pf-toc]");if(toc&&window.matchMedia&&window.matchMedia("(max-width:782px)").matches){toc.removeAttribute("open");}}());'
+		)
+	);
+
+	$first_h2 = $xpath->query('.//h2', $root)->item( 0 );
+	if ( $first_h2 instanceof DOMElement ) {
+		$heading_parent = $first_h2->parentNode;
+		if ( $heading_parent instanceof DOMNode ) {
+			$heading_parent->insertBefore( $details, $first_h2 );
+		}
+		$root->appendChild( $script );
+	}
+
+	$output = '';
+	foreach ( $root->childNodes as $child ) {
+		$output .= $dom->saveHTML( $child );
+	}
+
+	return $output;
+}
+add_filter( 'render_block_core/post-content', 'poultryfarmer_add_article_table_of_contents', 20, 2 );

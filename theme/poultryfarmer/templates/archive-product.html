@@ -1,21 +1,39 @@
 <!-- wp:template-part {"slug":"header","tagName":"header","className":"site-header"} /-->
 
-<!-- wp:group {"tagName":"main","className":"poultryfarmer-commerce poultryfarmer-shop","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
-<main class="wp-block-group poultryfarmer-commerce poultryfarmer-shop" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--70)"><!-- wp:group {"align":"wide","className":"poultryfarmer-shop__intro","layout":{"type":"constrained","contentSize":"760px","justifyContent":"left"}} -->
-<div class="wp-block-group alignwide poultryfarmer-shop__intro"><!-- wp:paragraph {"className":"is-style-eyebrow"} -->
-<p class="is-style-eyebrow">Poultry Farmer Shop</p>
-<!-- /wp:paragraph -->
+<!-- wp:group {"tagName":"main","className":"poultryfarmer-commerce poultryfarmer-shop","layout":{"type":"default"}} -->
+<main class="wp-block-group poultryfarmer-commerce poultryfarmer-shop">
+	<!-- wp:group {"align":"full","className":"poultryfarmer-shop__intro","backgroundColor":"brand","textColor":"surface","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group alignfull poultryfarmer-shop__intro has-surface-color has-brand-background-color has-text-color has-background">
+		<!-- wp:group {"align":"wide","layout":{"type":"constrained","justifyContent":"left"}} -->
+		<div class="wp-block-group alignwide">
+			<!-- wp:heading {"level":1,"textColor":"surface","className":"poultryfarmer-shop__title"} -->
+			<h1 class="wp-block-heading poultryfarmer-shop__title has-surface-color has-text-color">Poultry Farming Toolkits</h1>
+			<!-- /wp:heading -->
+			<!-- wp:paragraph {"className":"poultryfarmer-shop__description"} -->
+			<p class="poultryfarmer-shop__description">Practical business plans and financial tools for planning and managing your poultry farm.</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
 
-<!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Test the decision with your own numbers.</h1>
-<!-- /wp:heading -->
+	<!-- wp:group {"align":"wide","className":"poultryfarmer-shop__catalog","layout":{"type":"constrained"}} -->
+	<div class="wp-block-group alignwide poultryfarmer-shop__catalog">
+		<!-- wp:heading {"level":2,"className":"poultryfarmer-shop__section-title"} -->
+		<h2 class="wp-block-heading poultryfarmer-shop__section-title">Farming toolkits</h2>
+		<!-- /wp:heading -->
+		<!-- wp:woocommerce/legacy-template {"template":"archive-product"} /-->
 
-<!-- wp:paragraph {"fontSize":"large"} -->
-<p class="has-large-font-size">Digital products for poultry farm planning, record-keeping and financial decision-making.</p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-
-<!-- wp:woocommerce/legacy-template {"template":"archive-product"} /--></main>
+		<!-- wp:group {"className":"poultryfarmer-shop__benefits","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
+		<div class="wp-block-group poultryfarmer-shop__benefits">
+			<div class="poultryfarmer-shop__benefit"><span class="poultryfarmer-shop__benefit-icon" aria-hidden="true">⇩</span><strong>Digital downloads</strong></div>
+			<div class="poultryfarmer-shop__benefit"><span class="poultryfarmer-shop__benefit-icon" aria-hidden="true">▦</span><strong>Editable workbooks</strong></div>
+			<div class="poultryfarmer-shop__benefit"><span class="poultryfarmer-shop__benefit-icon" aria-hidden="true">♧</span><strong>Order support</strong></div>
+		</div>
+		<!-- /wp:group -->
+	</div>
+	<!-- /wp:group -->
+</main>
 <!-- /wp:group -->
 
 <!-- wp:template-part {"slug":"footer","tagName":"footer","className":"site-footer"} /-->

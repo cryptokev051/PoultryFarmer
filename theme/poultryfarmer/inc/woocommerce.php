@@ -15,6 +15,52 @@ function poultryfarmer_woocommerce_setup() {
 }
 add_action( 'after_setup_theme', 'poultryfarmer_woocommerce_setup' );
 
+/** Use the approved Shop and cart headings without changing stored Page titles. */
+function poultryfarmer_woocommerce_archive_page_title( $show_title ) {
+	return is_shop() ? false : $show_title;
+}
+add_filter( 'woocommerce_show_page_title', 'poultryfarmer_woocommerce_archive_page_title' );
+
+/** Show the dynamic product category before the title in the Shop grid. */
+function poultryfarmer_woocommerce_archive_category() {
+	global $product;
+
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+
+	$terms = wc_get_product_category_list( $product->get_id(), ', ' );
+	if ( '' !== trim( wp_strip_all_tags( $terms ) ) ) {
+		printf( '<p class="poultryfarmer-product-card__category">%s</p>', wp_kses_post( $terms ) );
+	}
+}
+add_action( 'woocommerce_before_shop_loop_item_title', 'poultryfarmer_woocommerce_archive_category', 5 );
+
+/** Show the dynamic product category above the single-product title. */
+function poultryfarmer_woocommerce_single_category() {
+	global $product;
+
+	if ( ! $product instanceof WC_Product ) {
+		return;
+	}
+
+	$terms = wc_get_product_category_list( $product->get_id(), ', ' );
+	if ( '' !== trim( wp_strip_all_tags( $terms ) ) ) {
+		printf( '<p class="poultryfarmer-single-product__category">%s</p>', wp_kses_post( $terms ) );
+	}
+}
+add_action( 'woocommerce_single_product_summary', 'poultryfarmer_woocommerce_single_category', 2 );
+
+/** Replace the cart page title copy while preserving the native cart block. */
+function poultryfarmer_woocommerce_cart_title( $title, $id = 0 ) {
+	if ( function_exists( 'is_cart' ) && is_cart() && 'Cart' === $title ) {
+		return __( 'Your cart', 'poultryfarmer' );
+	}
+
+	return $title;
+}
+add_filter( 'the_title', 'poultryfarmer_woocommerce_cart_title', 10, 2 );
+
 /** Keep the digital product page focused on the decision and downloadable resource. */
 function poultryfarmer_woocommerce_single_product_layout() {
 	if ( ! class_exists( 'WooCommerce' ) ) {
@@ -37,9 +83,19 @@ function poultryfarmer_woocommerce_product_delivery_note() {
 		return;
 	}
 	?>
-	<section class="poultryfarmer-product-delivery" aria-labelledby="poultryfarmer-product-delivery-title">
-		<p class="poultryfarmer-product-delivery__label" id="poultryfarmer-product-delivery-title"><?php esc_html_e( 'Digital delivery', 'poultryfarmer' ); ?></p>
-		<p><?php esc_html_e( 'Eligible files become available after WooCommerce confirms successful payment.', 'poultryfarmer' ); ?></p>
+	<section class="poultryfarmer-product-delivery" id="poultryfarmer-purchase-actions" aria-label="<?php esc_attr_e( 'Digital purchase benefits', 'poultryfarmer' ); ?>">
+		<div class="poultryfarmer-product-delivery__item">
+			<span class="poultryfarmer-product-delivery__icon" aria-hidden="true">&#9638;</span>
+			<div><strong><?php esc_html_e( 'Secure online payment', 'poultryfarmer' ); ?></strong><p><?php esc_html_e( 'Pay through the available checkout method.', 'poultryfarmer' ); ?></p></div>
+		</div>
+		<div class="poultryfarmer-product-delivery__item">
+			<span class="poultryfarmer-product-delivery__icon" aria-hidden="true">&#8595;</span>
+			<div><strong><?php esc_html_e( 'Download instantly', 'poultryfarmer' ); ?></strong><p><?php esc_html_e( 'Access your files after successful payment confirmation.', 'poultryfarmer' ); ?></p></div>
+		</div>
+		<div class="poultryfarmer-product-delivery__item">
+			<span class="poultryfarmer-product-delivery__icon" aria-hidden="true">&#9993;</span>
+			<div><strong><?php esc_html_e( 'Download link available', 'poultryfarmer' ); ?></strong><p><?php esc_html_e( 'Your eligible files remain available through WooCommerce.', 'poultryfarmer' ); ?></p></div>
+		</div>
 	</section>
 	<?php
 }
@@ -63,6 +119,9 @@ function poultryfarmer_woocommerce_product_details() {
 		<div class="poultryfarmer-product-details__content">
 			<?php echo apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		</div>
+		<div class="poultryfarmer-product-details__cta">
+			<a class="button" href="#poultryfarmer-purchase-actions"><?php esc_html_e( 'View purchase options', 'poultryfarmer' ); ?></a>
+		</div>
 	</section>
 	<?php
 }
@@ -72,7 +131,7 @@ function poultryfarmer_woocommerce_single_add_to_cart_text( $text ) {
 	global $product;
 
 	if ( $product instanceof WC_Product && ( $product->is_virtual() || $product->is_downloadable() ) ) {
-		return __( 'Get the Digital Product', 'poultryfarmer' );
+		return __( 'Add to Cart', 'poultryfarmer' );
 	}
 
 	return $text;
@@ -211,9 +270,23 @@ add_action( 'wp_footer', 'poultryfarmer_woocommerce_buy_now_script', 20 );
 
 /** Link archive cards to their digital product page. */
 function poultryfarmer_woocommerce_archive_add_to_cart_text( $text, $product ) {
-	return $product instanceof WC_Product ? __( 'View Product', 'poultryfarmer' ) : $text;
+	return $product instanceof WC_Product ? __( 'View toolkit', 'poultryfarmer' ) : $text;
 }
 add_filter( 'woocommerce_product_add_to_cart_text', 'poultryfarmer_woocommerce_archive_add_to_cart_text', 10, 2 );
+
+/** Render Shop cards as direct product links, never Add to Cart actions. */
+function poultryfarmer_woocommerce_archive_product_link( $link, $product, $args ) {
+	if ( ! $product instanceof WC_Product ) {
+		return $link;
+	}
+
+	return sprintf(
+		'<a href="%1$s" class="button product_type_simple">%2$s</a>',
+		esc_url( get_permalink( $product->get_id() ) ),
+		esc_html__( 'View toolkit', 'poultryfarmer' )
+	);
+}
+add_filter( 'woocommerce_loop_add_to_cart_link', 'poultryfarmer_woocommerce_archive_product_link', 20, 3 );
 
 /** Add concise editor-managed decision copy to digital product cards. */
 function poultryfarmer_woocommerce_archive_decision_copy() {
@@ -234,15 +307,16 @@ add_action( 'woocommerce_after_shop_loop_item_title', 'poultryfarmer_woocommerce
 function poultryfarmer_woocommerce_account_menu_items( $items ) {
 	$ordered = array();
 
-	foreach ( array( 'dashboard', 'downloads', 'orders', 'edit-address', 'payment-methods', 'edit-account', 'customer-logout' ) as $endpoint ) {
+	foreach ( array( 'dashboard', 'downloads', 'orders', 'edit-address', 'edit-account', 'customer-logout' ) as $endpoint ) {
 		if ( isset( $items[ $endpoint ] ) ) {
 			$ordered[ $endpoint ] = $items[ $endpoint ];
 		}
 	}
 
-	return $ordered + $items;
+	return $ordered;
 }
 add_filter( 'woocommerce_account_menu_items', 'poultryfarmer_woocommerce_account_menu_items' );
+
 
 /** Explain order state without promising access before WooCommerce grants it. */
 function poultryfarmer_woocommerce_order_access_panel( $order_id ) {

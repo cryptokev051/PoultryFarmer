@@ -19,9 +19,6 @@ function poultryfarmer_render_related_analysis_card( $post ) {
 	$post_id       = (int) $post->ID;
 	$title         = get_the_title( $post_id );
 	$permalink     = get_permalink( $post_id );
-	$excerpt       = wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post ) ), 24, '...' );
-	$date          = get_the_date( 'j F Y', $post_id );
-	$datetime      = get_the_date( DATE_W3C, $post_id );
 	$categories    = get_the_category( $post_id );
 	$category_html = '';
 
@@ -35,6 +32,55 @@ function poultryfarmer_render_related_analysis_card( $post ) {
 				esc_html( $categories[0]->name )
 			);
 		}
+
+		/**
+		 * Hide the entire related-guides section when no suitable published post exists.
+		 *
+		 * @param string $block_content Rendered block content.
+		 * @param array  $block         Parsed block data.
+		 * @return string
+		 */
+		function poultryfarmer_hide_empty_related_analysis( $block_content, $block ) {
+			$class_name = isset( $block['attrs']['className'] ) ? $block['attrs']['className'] : '';
+			if ( ! is_singular( 'post' ) || false === strpos( $class_name, 'related-analysis' ) ) {
+				return $block_content;
+			}
+
+			$current_post_id = (int) get_queried_object_id();
+			$category_ids = wp_get_post_categories( $current_post_id, array( 'fields' => 'ids' ) );
+			$category_ids = is_wp_error( $category_ids ) ? array() : array_map( 'intval', $category_ids );
+
+			$search_ids = array();
+			foreach ( $category_ids as $category_id ) {
+				$category = get_category( $category_id );
+				if ( $category && ! is_wp_error( $category ) ) {
+					$search_ids[] = (int) $category->term_id;
+					if ( 0 !== (int) $category->parent ) {
+						$search_ids[] = (int) $category->parent;
+					}
+				}
+			}
+			$search_ids = array_values( array_unique( $search_ids ) );
+
+			if ( empty( $search_ids ) ) {
+				return '';
+			}
+
+			$existing = new WP_Query(
+				array(
+					'post_type'           => 'post',
+					'post_status'         => 'publish',
+					'posts_per_page'      => 1,
+					'post__not_in'        => array( $current_post_id ),
+					'category__in'        => $search_ids,
+					'ignore_sticky_posts' => true,
+					'no_found_rows'       => true,
+				)
+			);
+
+			return ! empty( $existing->posts ) ? $block_content : '';
+		}
+		add_filter( 'render_block_core/group', 'poultryfarmer_hide_empty_related_analysis', 9, 2 );
 	}
 
 	$thumbnail_id = get_post_thumbnail_id( $post_id );
@@ -63,17 +109,12 @@ function poultryfarmer_render_related_analysis_card( $post ) {
 			'<div class="related-analysis-card-content">' .
 				'<div class="related-analysis-category">%3$s</div>' .
 				'<h3 class="related-analysis-title"><a href="%1$s">%4$s</a></h3>' .
-				'<p class="related-analysis-excerpt">%5$s</p>' .
-				'<time class="related-analysis-date" datetime="%6$s">%7$s</time>' .
 			'</div>' .
 		'</article>',
 		esc_url( $permalink ),
 		wp_kses_post( $image_html ),
 		$category_html,
-		esc_html( $title ),
-		esc_html( $excerpt ),
-		esc_attr( $datetime ),
-		esc_html( $date )
+		esc_html( $title )
 	);
 }
 
@@ -99,28 +140,62 @@ function poultryfarmer_render_related_analysis( $block_content, $block ) {
 	}
 
 	$category_ids = wp_get_post_categories( $current_post_id, array( 'fields' => 'ids' ) );
-
-	if ( is_wp_error( $category_ids ) ) {
-		$category_ids = array();
-	}
-
-	$query_args = array(
-		'post_type'           => 'post',
-		'post_status'         => 'publish',
-		'posts_per_page'      => 3,
-		'post__not_in'        => array( $current_post_id ),
-		'ignore_sticky_posts' => true,
-		'no_found_rows'       => true,
-		'orderby'             => 'date',
-		'order'               => 'DESC',
-	);
+	$category_ids = is_wp_error( $category_ids ) ? array() : array_map( 'intval', $category_ids );
+	$selected_posts = array();
+	$selected_ids = array();
 
 	if ( ! empty( $category_ids ) ) {
-		$query_args['category__in'] = array_map( 'intval', $category_ids );
-	}
+		$specific_categories = array();
+		$fallback_categories = array();
 
-	$related_query  = new WP_Query( $query_args );
-	$selected_posts = ! empty( $category_ids ) ? $related_query->posts : array();
+		foreach ( $category_ids as $category_id ) {
+			$category = get_category( $category_id );
+			if ( ! $category || is_wp_error( $category ) ) {
+				continue;
+			}
+
+			if ( 0 !== (int) $category->parent ) {
+				$specific_categories[] = (int) $category->term_id;
+				$fallback_categories[] = (int) $category->parent;
+			} else {
+				$specific_categories[] = (int) $category->term_id;
+			}
+		}
+
+		$category_groups = array_values( array_unique( array_merge( $specific_categories, $fallback_categories ) ) );
+
+		foreach ( $category_groups as $category_id ) {
+			if ( count( $selected_posts ) >= 3 ) {
+				break;
+			}
+
+			$query = new WP_Query(
+				array(
+					'post_type'           => 'post',
+					'post_status'         => 'publish',
+					'posts_per_page'      => 3,
+					'post__not_in'        => array_merge( array( $current_post_id ), $selected_ids ),
+					'category__in'        => array( $category_id ),
+					'ignore_sticky_posts' => true,
+					'no_found_rows'       => true,
+					'orderby'             => 'date',
+					'order'               => 'DESC',
+				)
+			);
+
+			foreach ( $query->posts as $related_post ) {
+				if ( count( $selected_posts ) >= 3 ) {
+					break;
+				}
+				if ( isset( $selected_ids[ (int) $related_post->ID ] ) ) {
+					continue;
+				}
+
+				$selected_posts[] = $related_post;
+				$selected_ids[ (int) $related_post->ID ] = true;
+			}
+		}
+	}
 
 	/**
 	 * Filters related posts before rendering.
@@ -151,7 +226,7 @@ function poultryfarmer_render_related_analysis( $block_content, $block ) {
 	);
 
 	if ( empty( $selected_posts ) ) {
-		return '<div class="wp-block-group related-analysis-results related-guides-empty"><p>' . esc_html__( 'No additional guides are published in this topic yet.', 'poultryfarmer' ) . '</p><p><a href="' . esc_url( home_url( '/guides/' ) ) . '">' . esc_html__( 'Browse all guides', 'poultryfarmer' ) . '</a></p></div>';
+		return '';
 	}
 
 	$cards = array();

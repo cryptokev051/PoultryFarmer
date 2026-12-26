@@ -46,6 +46,10 @@ function poultryfarmer_excerpt_length( $length ) {
 		return $length;
 	}
 
+	if ( is_front_page() ) {
+		return 30;
+	}
+
 	return 26;
 }
 add_filter( 'excerpt_length', 'poultryfarmer_excerpt_length', 20 );
