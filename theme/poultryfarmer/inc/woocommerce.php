@@ -277,14 +277,29 @@ add_action( 'wp_footer', 'poultryfarmer_woocommerce_buy_now_script', 20 );
 
 /** Link archive cards to their digital product page. */
 function poultryfarmer_woocommerce_archive_add_to_cart_text( $text, $product ) {
+	if ( is_shop() ) {
+		return $text;
+	}
+
 	return $product instanceof WC_Product ? __( 'View toolkit', 'poultryfarmer' ) : $text;
 }
 add_filter( 'woocommerce_product_add_to_cart_text', 'poultryfarmer_woocommerce_archive_add_to_cart_text', 10, 2 );
 
-/** Render Shop cards as direct product links, never Add to Cart actions. */
+/** Add a direct product link before WooCommerce's native loop action on Shop. */
 function poultryfarmer_woocommerce_archive_product_link( $link, $product, $args ) {
 	if ( ! $product instanceof WC_Product ) {
 		return $link;
+	}
+
+	if ( is_shop() ) {
+		$view_link = sprintf(
+			'<a href="%1$s" class="button poultryfarmer-product-card__view-button" aria-label="%2$s">%3$s</a>',
+			esc_url( $product->get_permalink() ),
+			esc_attr( sprintf( __( 'View toolkit: %s', 'poultryfarmer' ), $product->get_name() ) ),
+			esc_html__( 'View toolkit', 'poultryfarmer' )
+		);
+
+		return '<div class="poultryfarmer-product-card__actions">' . $view_link . $link . '</div>';
 	}
 
 	return sprintf(
@@ -383,6 +398,26 @@ function poultryfarmer_woocommerce_order_access_panel( $order_id ) {
 	<?php
 }
 add_action( 'woocommerce_thankyou', 'poultryfarmer_woocommerce_order_access_panel', 5 );
+
+/** Add customer guidance before the native Checkout Block contact fields. */
+function poultryfarmer_woocommerce_checkout_contact_guidance( $block_content ) {
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+		return $block_content;
+	}
+
+	$guidance  = '<section class="poultryfarmer-checkout-guidance" aria-labelledby="poultryfarmer-checkout-guidance-title">';
+	$guidance .= '<h2 id="poultryfarmer-checkout-guidance-title">' . esc_html__( 'Complete your order', 'poultryfarmer' ) . '</h2>';
+	$guidance .= '<p>' . esc_html__( 'Enter your details below so we can process your order and send your download link to your email.', 'poultryfarmer' ) . '</p>';
+	$guidance .= '<section class="poultryfarmer-product-delivery" aria-label="' . esc_attr__( 'Purchase reassurance', 'poultryfarmer' ) . '">';
+	$guidance .= '<div class="poultryfarmer-product-delivery__item"><svg class="poultryfarmer-product-delivery__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/><path d="m9 10 2 2 4-4"/></svg><strong>' . esc_html__( 'Pay with M-PESA', 'poultryfarmer' ) . '</strong></div>';
+	$guidance .= '<div class="poultryfarmer-product-delivery__item"><svg class="poultryfarmer-product-delivery__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><strong>' . esc_html__( 'Instant download', 'poultryfarmer' ) . '</strong></div>';
+	$guidance .= '<div class="poultryfarmer-product-delivery__item"><svg class="poultryfarmer-product-delivery__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/></svg><strong>' . esc_html__( 'Download link via email', 'poultryfarmer' ) . '</strong></div>';
+	$guidance .= '<p class="poultryfarmer-product-delivery__note">' . esc_html__( 'Access your toolkit immediately after successful payment.', 'poultryfarmer' ) . '</p>';
+	$guidance .= '</section></section>';
+
+	return $guidance . $block_content;
+}
+add_filter( 'render_block_woocommerce/checkout-contact-information-block', 'poultryfarmer_woocommerce_checkout_contact_guidance', 10, 1 );
 
 /** Clarify the billing phone purpose for classic checkout fallback. */
 function poultryfarmer_woocommerce_checkout_fields( $fields ) {

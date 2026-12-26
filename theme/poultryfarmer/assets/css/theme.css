@@ -5186,6 +5186,35 @@ body :where(input, select, textarea) {
   text-decoration: none;
 }
 
+.poultryfarmer-shop .poultryfarmer-product-card__actions {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.poultryfarmer-shop .poultryfarmer-product-card__actions > .button {
+  margin: 0;
+}
+
+.poultryfarmer-shop .poultryfarmer-product-card__actions > .poultryfarmer-product-card__view-button {
+  background: var(--pf-gold);
+  color: var(--pf-forest);
+}
+
+.poultryfarmer-shop.poultryfarmer-commerce ul.products li.product .poultryfarmer-product-card__actions > .button:not(.poultryfarmer-product-card__view-button) {
+  border-color: var(--pf-forest);
+  background: var(--pf-surface);
+  color: var(--pf-forest);
+}
+
+.poultryfarmer-shop.poultryfarmer-commerce ul.products li.product .poultryfarmer-product-card__actions > .button:not(.poultryfarmer-product-card__view-button):hover,
+.poultryfarmer-shop.poultryfarmer-commerce ul.products li.product .poultryfarmer-product-card__actions > .button:not(.poultryfarmer-product-card__view-button):focus-visible {
+  background: var(--pf-forest);
+  color: var(--pf-surface);
+}
+
 .poultryfarmer-commerce ul.products li.product .button:hover,
 .poultryfarmer-commerce ul.products li.product .button:focus-visible {
   background: var(--pf-forest);
@@ -5472,17 +5501,6 @@ body :where(input, select, textarea) {
   align-items: start;
 }
 
-.poultryfarmer-cart-page .wc-block-cart__main {
-  grid-column: 1;
-  width: 100%;
-  min-width: 0;
-}
-
-.poultryfarmer-cart-page .wc-block-cart__sidebar {
-  grid-column: 2;
-  width: 100%;
-  min-width: 0;
-}
 .poultryfarmer-cart-page .wc-block-cart__main,
 .poultryfarmer-cart-page .wc-block-cart-items,
 .poultryfarmer-cart-page .wc-block-cart__sidebar {
@@ -5493,8 +5511,7 @@ body :where(input, select, textarea) {
   box-shadow: none;
 }
 
-.poultryfarmer-cart-page .wc-block-cart__main,
-.poultryfarmer-cart-page .wc-block-cart-items {
+.poultryfarmer-cart-page .wc-block-cart__main {
   padding: 20px;
 }
 
@@ -5504,7 +5521,8 @@ body :where(input, select, textarea) {
 }
 
 .poultryfarmer-cart-page .wc-block-cart-item__image img {
-  width: 90px;
+  width: 100%;
+  max-width: 90px;
   border-radius: 5px;
 }
 
@@ -5536,6 +5554,28 @@ body :where(input, select, textarea) {
 
 .poultryfarmer-checkout-page > .wp-block-post-content {
   margin-top: 12px;
+}
+
+.poultryfarmer-checkout-page .poultryfarmer-checkout-guidance {
+  margin: 0 0 20px;
+}
+
+.poultryfarmer-checkout-page .poultryfarmer-checkout-guidance h2 {
+  margin: 0 0 8px;
+  color: var(--pf-forest);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.poultryfarmer-checkout-page .poultryfarmer-checkout-guidance > p {
+  margin: 0 0 12px;
+  color: var(--pf-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.poultryfarmer-checkout-page .poultryfarmer-checkout-guidance .poultryfarmer-product-delivery {
+  margin-top: 0;
 }
 
 .poultryfarmer-checkout-page .wc-block-checkout__sidebar {
@@ -5634,9 +5674,8 @@ body :where(input, select, textarea) {
 }
 
 .woocommerce-account .woocommerce-MyAccount-navigation {
-  grid-column: 1;
   float: none !important;
-  width: 230px !important;
+  width: 230px;
   max-width: none;
   min-width: 0;
   box-sizing: border-box;
@@ -5647,13 +5686,11 @@ body :where(input, select, textarea) {
 }
 
 .woocommerce-account .woocommerce-MyAccount-content {
-  grid-column: 2;
   float: none !important;
   width: 100% !important;
   max-width: none;
   min-width: 0;
   box-sizing: border-box;
-  overflow-x: hidden;
 }
 
 .woocommerce-account .woocommerce-MyAccount-navigation ul {
@@ -5739,6 +5776,10 @@ body :where(input, select, textarea) {
 }
 
 @media (max-width: 782px) {
+  .poultryfarmer-checkout-page > .has-muted-color {
+    display: none;
+  }
+
   .poultryfarmer-commerce ul.products,
   .poultryfarmer-commerce ul.products[class*="columns-"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5758,9 +5799,52 @@ body :where(input, select, textarea) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .poultryfarmer-shop .poultryfarmer-shop__catalog > .poultryfarmer-shop__benefits,
-  .poultryfarmer-account-dashboard__grid {
+  .poultryfarmer-cart-page .wc-block-cart__main {
+    padding: 12px;
+  }
+
+  .poultryfarmer-cart-page .wc-block-cart-items {
+    width: 100%;
+  }
+
+  .poultryfarmer-cart-page .wc-block-cart-items__row {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .poultryfarmer-cart-page .wc-block-cart-items__row > * {
+    display: block;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-inline: 6px;
+  }
+
+  .poultryfarmer-cart-page .wc-block-cart-items__header-total,
+  .poultryfarmer-cart-page .wc-block-cart-item__total {
+    display: none;
+  }
+
+  .poultryfarmer-cart-page .wc-block-cart-item__image img {
+    max-width: 56px;
+  }
+
+  .poultryfarmer-cart-page .wc-block-cart-item__product {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .poultryfarmer-cart-page .wc-block-components-quantity-selector {
+    max-width: 100%;
+  }
+
+  .poultryfarmer-shop .poultryfarmer-shop__catalog > .poultryfarmer-shop__benefits {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .poultryfarmer-account-dashboard__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .woocommerce-account .woocommerce-MyAccount-navigation {
@@ -5769,12 +5853,28 @@ body :where(input, select, textarea) {
 
   .woocommerce-account .woocommerce-MyAccount-navigation ul {
     display: flex;
-    flex-wrap: wrap;
-    flex-direction: row;
+    flex-wrap: nowrap;
+    flex-direction: column;
   }
 
   .woocommerce-account .woocommerce-MyAccount-navigation li {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .woocommerce-account .woocommerce-notices-wrapper,
+  .woocommerce-account .woocommerce-error,
+  .woocommerce-account .woocommerce-message,
+  .woocommerce-account .woocommerce-info {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+  }
+
+  .poultryfarmer-checkout-page .wc-block-components-order-summary__button {
+    padding-inline: 16px;
   }
 }
 
@@ -5816,6 +5916,6 @@ body :where(input, select, textarea) {
 
   .woocommerce-account .woocommerce-MyAccount-navigation ul {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 }
