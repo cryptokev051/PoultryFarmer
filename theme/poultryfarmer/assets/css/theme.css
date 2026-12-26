@@ -5655,56 +5655,35 @@ body :where(input, select, textarea) {
 }
 
 .woocommerce-account .poultryfarmer-account-page {
-  max-width: 1168px;
-  width: calc(100% - 48px);
-  box-sizing: border-box;
-  margin-inline: auto;
-  padding: 28px 24px 40px !important;
+  padding: 28px 24px 40px;
   background: var(--pf-cream);
 }
 
-.woocommerce-account .woocommerce {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  width: 100%;
-  max-width: none;
-  margin: 0;
+.woocommerce-account .poultryfarmer-account-page > .wp-block-post-content {
+  margin-block-start: 0;
 }
 
 .woocommerce-account .woocommerce-MyAccount-navigation {
-  float: none !important;
-  width: 230px;
-  max-width: none;
-  min-width: 0;
   box-sizing: border-box;
   border: 1px solid #dedfd6;
   border-radius: 8px;
   background: var(--pf-surface);
   box-shadow: none;
-}
-
-.woocommerce-account .woocommerce-MyAccount-content {
-  float: none !important;
-  width: 100% !important;
-  max-width: none;
-  min-width: 0;
-  box-sizing: border-box;
+  padding: 12px;
 }
 
 .woocommerce-account .woocommerce-MyAccount-navigation ul {
-  display: flex;
   margin: 0;
-  padding: 20px;
-  border: 0;
-  flex-direction: column;
-  gap: 0;
+  padding: 0;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation li + li {
+  margin-block-start: 8px;
 }
 
 .woocommerce-account .woocommerce-MyAccount-navigation a {
   display: block;
-  min-height: 44px;
+  width: 100%;
   box-sizing: border-box;
   border-radius: 5px;
   padding: 12px;
@@ -5718,61 +5697,10 @@ body :where(input, select, textarea) {
   color: var(--pf-surface);
 }
 
-
 .woocommerce-account .woocommerce-MyAccount-navigation a:hover,
 .woocommerce-account .woocommerce-MyAccount-navigation a:focus-visible {
   outline: 3px solid #a36b12;
   outline-offset: 2px;
-}
-
-.poultryfarmer-account-dashboard__heading {
-  margin: 0 0 12px;
-  color: var(--pf-forest);
-  font-size: 22px;
-  line-height: 1.25;
-}
-
-.poultryfarmer-account-dashboard__intro {
-  margin: 0 0 16px;
-  color: var(--pf-muted);
-  line-height: 1.55;
-}
-
-.poultryfarmer-account-dashboard__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-  min-width: 0;
-}
-
-.poultryfarmer-account-dashboard__card {
-  display: block;
-  min-height: 120px;
-  min-width: 0;
-  box-sizing: border-box;
-  border: 1px solid #dedfd6;
-  border-radius: 8px;
-  padding: 20px;
-  background: var(--pf-surface);
-  color: var(--pf-forest);
-  text-decoration: none;
-}
-
-.poultryfarmer-account-dashboard__card strong,
-.poultryfarmer-account-dashboard__card strong + span {
-  display: block;
-}
-
-.poultryfarmer-account-dashboard__card strong {
-  margin: 8px 0 12px;
-  font-size: 17px;
-  line-height: 1.25;
-}
-
-.poultryfarmer-account-dashboard__card strong + span {
-  color: var(--pf-muted);
-  line-height: 1.55;
 }
 
 @media (max-width: 782px) {
@@ -5788,14 +5716,12 @@ body :where(input, select, textarea) {
   .poultryfarmer-shop__catalog,
   .poultryfarmer-single-product,
   .poultryfarmer-cart-page,
-  .poultryfarmer-checkout-page,
-  .woocommerce-account .poultryfarmer-account-page {
+  .poultryfarmer-checkout-page {
     width: calc(100% - 32px);
   }
 
   .poultryfarmer-single-product div.product,
-  .poultryfarmer-cart-page .wc-block-cart,
-  .woocommerce-account .woocommerce {
+  .poultryfarmer-cart-page .wc-block-cart {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -5843,34 +5769,8 @@ body :where(input, select, textarea) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .poultryfarmer-account-dashboard__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .woocommerce-account .woocommerce-MyAccount-navigation {
-    width: 100%;
-  }
-
-  .woocommerce-account .woocommerce-MyAccount-navigation ul {
-    display: flex;
-    flex-wrap: nowrap;
-    flex-direction: column;
-  }
-
-  .woocommerce-account .woocommerce-MyAccount-navigation li {
-    flex: 0 0 auto;
-    width: 100%;
-  }
-
-  .woocommerce-account .woocommerce-notices-wrapper,
-  .woocommerce-account .woocommerce-error,
-  .woocommerce-account .woocommerce-message,
-  .woocommerce-account .woocommerce-info {
-    position: static;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    margin: 0 0 16px;
+    margin-bottom: 24px;
   }
 
   .poultryfarmer-checkout-page .wc-block-components-order-summary__button {
@@ -5891,16 +5791,14 @@ body :where(input, select, textarea) {
   .poultryfarmer-shop__catalog,
   .poultryfarmer-single-product,
   .poultryfarmer-cart-page,
-  .poultryfarmer-checkout-page,
-  .woocommerce-account .poultryfarmer-account-page {
+  .poultryfarmer-checkout-page {
     width: calc(100% - 32px);
   }
 
   .poultryfarmer-shop__catalog,
   .poultryfarmer-single-product,
   .poultryfarmer-cart-page,
-  .poultryfarmer-checkout-page,
-  .woocommerce-account .poultryfarmer-account-page {
+  .poultryfarmer-checkout-page {
     padding-inline: 16px;
   }
 
@@ -5909,13 +5807,7 @@ body :where(input, select, textarea) {
     padding: 22px 16px;
   }
 
-  .poultryfarmer-shop .poultryfarmer-shop__catalog > .poultryfarmer-shop__benefits,
-  .poultryfarmer-account-dashboard__grid {
+  .poultryfarmer-shop .poultryfarmer-shop__catalog > .poultryfarmer-shop__benefits {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .woocommerce-account .woocommerce-MyAccount-navigation ul {
-    display: flex;
-    flex-wrap: nowrap;
   }
 }

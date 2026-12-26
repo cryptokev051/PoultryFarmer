@@ -37,8 +37,7 @@ $explicitFiles = @(
     'assets/images/brand/06_Website_and_Email/Footer_Dark_Background.png',
     'assets/images/brand/06_Website_and_Email/Header_Desktop_Transparent_1400.png',
     'assets/images/brand/06_Website_and_Email/Header_Desktop_Transparent_1400.webp',
-    'assets/images/brand/06_Website_and_Email/Header_Mobile_Transparent_780.png',
-    'woocommerce/myaccount/dashboard.php'
+    'assets/images/brand/06_Website_and_Email/Header_Mobile_Transparent_780.png'
 )
 $productionDirectories = @('inc', 'parts', 'patterns', 'templates')
 $files = @()
@@ -88,7 +87,6 @@ try {
         'poultryfarmer/style.css',
         'poultryfarmer/theme.json',
         'poultryfarmer/functions.php',
-        'poultryfarmer/woocommerce/myaccount/dashboard.php',
         'poultryfarmer/assets/images/homepage/hero-poultry-farmer.webp',
         'poultryfarmer/assets/images/homepage/category-layers.webp',
         'poultryfarmer/assets/images/homepage/category-broilers.webp',

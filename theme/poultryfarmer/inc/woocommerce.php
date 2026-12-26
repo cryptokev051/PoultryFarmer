@@ -325,21 +325,6 @@ function poultryfarmer_woocommerce_archive_decision_copy() {
 }
 add_action( 'woocommerce_after_shop_loop_item_title', 'poultryfarmer_woocommerce_archive_decision_copy', 7 );
 
-/** Put downloads where digital-product customers can find them quickly. */
-function poultryfarmer_woocommerce_account_menu_items( $items ) {
-	$ordered = array();
-
-	foreach ( array( 'dashboard', 'downloads', 'orders', 'edit-address', 'edit-account', 'customer-logout' ) as $endpoint ) {
-		if ( isset( $items[ $endpoint ] ) ) {
-			$ordered[ $endpoint ] = $items[ $endpoint ];
-		}
-	}
-
-	return $ordered;
-}
-add_filter( 'woocommerce_account_menu_items', 'poultryfarmer_woocommerce_account_menu_items' );
-
-
 /** Explain order state without promising access before WooCommerce grants it. */
 function poultryfarmer_woocommerce_order_access_panel( $order_id ) {
 	$order = wc_get_order( $order_id );
