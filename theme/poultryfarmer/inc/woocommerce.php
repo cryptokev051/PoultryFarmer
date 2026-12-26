@@ -83,23 +83,30 @@ function poultryfarmer_woocommerce_product_delivery_note() {
 		return;
 	}
 	?>
-	<section class="poultryfarmer-product-delivery" id="poultryfarmer-purchase-actions" aria-label="<?php esc_attr_e( 'Digital purchase benefits', 'poultryfarmer' ); ?>">
+	<section class="poultryfarmer-product-delivery" aria-label="<?php esc_attr_e( 'Digital purchase benefits', 'poultryfarmer' ); ?>">
 		<div class="poultryfarmer-product-delivery__item">
-			<span class="poultryfarmer-product-delivery__icon" aria-hidden="true">&#9638;</span>
-			<div><strong><?php esc_html_e( 'Secure online payment', 'poultryfarmer' ); ?></strong><p><?php esc_html_e( 'Pay through the available checkout method.', 'poultryfarmer' ); ?></p></div>
+			<svg class="poultryfarmer-product-delivery__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/><path d="m9 10 2 2 4-4"/></svg>
+			<strong><?php esc_html_e( 'Pay with M-PESA', 'poultryfarmer' ); ?></strong>
 		</div>
 		<div class="poultryfarmer-product-delivery__item">
-			<span class="poultryfarmer-product-delivery__icon" aria-hidden="true">&#8595;</span>
-			<div><strong><?php esc_html_e( 'Download instantly', 'poultryfarmer' ); ?></strong><p><?php esc_html_e( 'Access your files after successful payment confirmation.', 'poultryfarmer' ); ?></p></div>
+			<svg class="poultryfarmer-product-delivery__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+			<strong><?php esc_html_e( 'Instant download', 'poultryfarmer' ); ?></strong>
 		</div>
 		<div class="poultryfarmer-product-delivery__item">
-			<span class="poultryfarmer-product-delivery__icon" aria-hidden="true">&#9993;</span>
-			<div><strong><?php esc_html_e( 'Download link available', 'poultryfarmer' ); ?></strong><p><?php esc_html_e( 'Your eligible files remain available through WooCommerce.', 'poultryfarmer' ); ?></p></div>
+			<svg class="poultryfarmer-product-delivery__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 7 8 6 8-6"/></svg>
+			<strong><?php esc_html_e( 'Download link via email', 'poultryfarmer' ); ?></strong>
 		</div>
+		<p class="poultryfarmer-product-delivery__note"><?php esc_html_e( 'Access your toolkit immediately after successful payment.', 'poultryfarmer' ); ?></p>
 	</section>
 	<?php
 }
 add_action( 'woocommerce_single_product_summary', 'poultryfarmer_woocommerce_product_delivery_note', 25 );
+
+/** Provide a destination beside the native purchase controls. */
+function poultryfarmer_woocommerce_purchase_actions_anchor() {
+	echo '<span id="poultryfarmer-purchase-actions" tabindex="-1"></span>';
+}
+add_action( 'woocommerce_single_product_summary', 'poultryfarmer_woocommerce_purchase_actions_anchor', 29 );
 
 /** Render editor-managed product details as a visible decision-support section. */
 function poultryfarmer_woocommerce_product_details() {
