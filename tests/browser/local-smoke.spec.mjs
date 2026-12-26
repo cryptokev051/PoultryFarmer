@@ -35,3 +35,30 @@ test('Local WordPress login and admin entry are reachable', async ({ page }) => 
   expect([200, 302]).toContain(adminResponse?.status());
   expect(page.url()).toContain('wp-');
 });
+
+test('empty-cart toolkit links open products without adding to cart', async ({ page }) => {
+  await page.goto('/cart/', { waitUntil: 'networkidle' });
+  const cartItems = () => page.evaluate(async () => {
+    const response = await fetch('/wp-json/wc/store/v1/cart');
+    if (!response.ok) throw new Error(`Cart request failed: ${response.status}`);
+    return (await response.json()).items;
+  });
+  const before = await cartItems();
+  expect(before).toHaveLength(0);
+
+  const cards = page.locator('.wp-block-woocommerce-empty-cart-block .wc-block-grid__product');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (const card of await cards.all()) {
+    const productLink = card.locator('.wc-block-grid__product-link');
+    const action = card.locator('.wc-block-grid__product-add-to-cart a');
+    await expect(action).toHaveAttribute('href', await productLink.getAttribute('href'));
+    await expect(action).not.toHaveClass(/(?:^|\s)(?:ajax_add_to_cart|add_to_cart_button)(?:\s|$)/);
+    await expect(action).toHaveAccessibleName(/^View toolkit:/);
+  }
+
+  const action = cards.first().locator('.wc-block-grid__product-add-to-cart a');
+  const destination = await action.getAttribute('href');
+  await action.click();
+  await expect(page).toHaveURL(destination);
+  expect(await cartItems()).toEqual(before);
+});

@@ -310,6 +310,27 @@ function poultryfarmer_woocommerce_archive_product_link( $link, $product, $args 
 }
 add_filter( 'woocommerce_loop_add_to_cart_link', 'poultryfarmer_woocommerce_archive_product_link', 20, 3 );
 
+/** Link empty-cart product grid actions to their product pages. */
+function poultryfarmer_woocommerce_empty_cart_product_link( $html, $data, $product ) {
+	if ( ! is_cart() || ! WC()->cart || ! WC()->cart->is_empty() ) {
+		return $html;
+	}
+
+	$processor = new WP_HTML_Tag_Processor( $html );
+	if ( $processor->next_tag( array( 'tag_name' => 'a', 'class_name' => 'add_to_cart_button' ) ) ) {
+		$processor->set_attribute( 'href', $product->get_permalink() );
+		$processor->set_attribute( 'aria-label', sprintf( __( 'View toolkit: %s', 'poultryfarmer' ), $product->get_name() ) );
+		$processor->remove_class( 'add_to_cart_button' );
+		$processor->remove_class( 'ajax_add_to_cart' );
+		foreach ( array( 'data-quantity', 'data-product_id', 'data-product_sku', 'data-price', 'rel' ) as $attribute ) {
+			$processor->remove_attribute( $attribute );
+		}
+	}
+
+	return $processor->get_updated_html();
+}
+add_filter( 'woocommerce_blocks_product_grid_item_html', 'poultryfarmer_woocommerce_empty_cart_product_link', 20, 3 );
+
 /** Add concise editor-managed decision copy to digital product cards. */
 function poultryfarmer_woocommerce_archive_decision_copy() {
 	global $product;
